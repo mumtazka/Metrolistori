@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetValue
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -69,6 +70,7 @@ import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
+import com.metrolist.shared.ui.components.LocalModalSheetLightStatusBars
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.lyrics.LyricsShareDialog
@@ -315,12 +317,14 @@ class AndroidPlayerPlatform(
         val uiState by viewModel.uiState.collectAsState()
         val detailSong by playerConnection.currentSong.collectAsState()
         val volume by playerConnection.volume.collectAsState()
-        AndroidSongDetailsSheet(
-            song = detailSong?.let { it.copy(thumbnail = uiState.currentSong?.displayThumbnail ?: it.thumbnail) },
-            playbackResource = playerConnection.getCurrentPlaybackResource(),
-            volume = volume,
-            onDismiss = onDismiss,
-        )
+        CompositionLocalProvider(LocalModalSheetLightStatusBars provides SystemBarAppearance.playerLightStatusBars) {
+            AndroidSongDetailsSheet(
+                song = detailSong?.let { it.copy(thumbnail = uiState.currentSong?.displayThumbnail ?: it.thumbnail) },
+                playbackResource = playerConnection.getCurrentPlaybackResource(),
+                volume = volume,
+                onDismiss = onDismiss,
+            )
+        }
     }
 
     @Composable

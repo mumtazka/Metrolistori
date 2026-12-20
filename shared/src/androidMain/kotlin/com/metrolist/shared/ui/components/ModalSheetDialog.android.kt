@@ -4,6 +4,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -15,6 +16,8 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
 import kotlinx.coroutines.launch
+
+val LocalModalSheetLightStatusBars = compositionLocalOf<Boolean?> { null }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,12 +45,13 @@ internal actual fun ModalSheetDialog(
             onBack = { onDismiss.value() },
         )
         val view = LocalView.current
+        val lightStatusBars = LocalModalSheetLightStatusBars.current ?: (contentColor.luminance() < 0.5f)
         SideEffect {
             val window = (view.parent as? DialogWindowProvider)?.window ?: return@SideEffect
             window.setDimAmount(0f)
             window.setWindowAnimations(0)
             WindowCompat.getInsetsController(window, view).apply {
-                isAppearanceLightStatusBars = contentColor.luminance() < 0.5f
+                isAppearanceLightStatusBars = lightStatusBars
                 isAppearanceLightNavigationBars = contentColor.luminance() < 0.5f
             }
         }
