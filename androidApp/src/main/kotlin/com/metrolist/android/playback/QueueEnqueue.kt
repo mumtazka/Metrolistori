@@ -27,14 +27,7 @@ internal fun enqueueSongs(
     } else {
         val (recommended, manual) = prepared.partition { it.queueSourceTitle.isRecommendationGeneratedQueueSource() }
         if (preventDuplicates) queue.removeSongs(prepared.mapTo(mutableSetOf()) { it.id }, keepCurrent = true)
-        val insertIndex =
-            queue.items.value.indices.firstOrNull {
-                it > queue.currentIndex.value &&
-                    queue.items.value[it]
-                        .queueSourceTitle
-                        .isRecommendationGeneratedQueueSource()
-            }
-        queue.addToQueue(manual, preventDuplicates, insertIndex)
+        queue.addToQueue(manual, preventDuplicates, beforeRecommendations = true)
         queue.addToQueue(recommended, preventDuplicates)
     }
 }

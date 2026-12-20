@@ -208,9 +208,12 @@ class MusicQueue {
         songs: List<SongItem>,
         preventDuplicates: Boolean = false,
         insertIndex: Int? = null,
+        beforeRecommendations: Boolean = false,
     ) {
         val playableSongs = songs.filterNot { it.isUnavailable }
-        var insertAt = (insertIndex ?: displayedEntries.size).coerceIn(0, displayedEntries.size)
+        val recommendedIndex =
+            if (beforeRecommendations) displayedEntries.firstRecommendationAfter(_currentIndex.value) else displayedEntries.size
+        var insertAt = (insertIndex ?: recommendedIndex).coerceIn(0, displayedEntries.size)
         if (preventDuplicates) {
             val songIds = playableSongs.mapTo(mutableSetOf()) { it.id }
             val current = displayedEntries.getOrNull(_currentIndex.value)
@@ -221,10 +224,28 @@ class MusicQueue {
         val newSongs = if (preventDuplicates) playableSongs.distinctBy { it.id }.filterNot { it.id == currentId } else playableSongs
         if (newSongs.isEmpty()) return
         val entries = newSongs.map { Entry(nextEntryKey++, it) }
+        val originalInsertAt =
+            when {
+                !isShuffled -> {
+                    insertAt
+                }
+
+                beforeRecommendations -> {
+                    val current = displayedEntries.getOrNull(_currentIndex.value)
+                    originalEntries.firstRecommendationAfter(originalEntries.indexOf(current))
+                }
+
+                else -> {
+                    originalEntries.size
+                }
+            }
         displayedEntries = displayedEntries.toMutableList().apply { addAll(insertAt, entries) }
-        originalEntries = originalEntries.toMutableList().apply { addAll(if (isShuffled) size else insertAt, entries) }
+        originalEntries = originalEntries.toMutableList().apply { addAll(originalInsertAt, entries) }
         publishItems(_currentIndex.value + if (insertAt <= _currentIndex.value) entries.size else 0)
     }
+
+    private fun List<Entry>.firstRecommendationAfter(index: Int): Int =
+        indices.firstOrNull { it > index && get(it).song.queueSourceTitle.isRecommendationGeneratedQueueSource() } ?: size
 
     fun addToQueue(
         song: SongItem,
