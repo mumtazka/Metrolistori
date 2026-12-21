@@ -142,10 +142,16 @@ scoop install metrolist/metrolist
 </p>
 <p><b>Homebrew</b></p>
 
+<p>Choose the cask for the app menu entry:</p>
+
 ```sh
-brew trust metrolistgroup/tap
 brew install --cask metrolistgroup/tap/metrolist
-brew install metrolistgroup/tap/metrolist
+```
+
+<p>Or choose the formula for the <code>metrolist</code> command:</p>
+
+```sh
+brew install --formula metrolistgroup/tap/metrolist
 ```
 
 <h3>Linux</h3>
@@ -173,10 +179,16 @@ nix profile install github:MetrolistGroup/Metrolist
 
 <p><b>Homebrew</b></p>
 
+<p>Choose the cask for the app menu entry:</p>
+
 ```sh
-brew trust metrolistgroup/tap
 brew install --cask metrolistgroup/tap/metrolist
-brew install metrolistgroup/tap/metrolist
+```
+
+<p>Or choose the formula for the <code>metrolist</code> command:</p>
+
+```sh
+brew install --formula metrolistgroup/tap/metrolist
 ```
 
 </div>
