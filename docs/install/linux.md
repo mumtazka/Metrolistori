@@ -35,14 +35,20 @@ On Arch Linux, install the community-maintained [`metrolist-desktop-bin`](https:
 
 On x86_64 or ARM64 Linux with [Homebrew](https://brew.sh), the [Metrolist tap](https://github.com/MetrolistGroup/homebrew-tap) installs the release AppImage:
 
+Choose the cask for the graphical app:
+
 ```sh
-brew trust metrolistgroup/tap
 brew install --cask metrolistgroup/tap/metrolist
-brew install metrolistgroup/tap/metrolist
+```
+
+Or choose the formula for the `metrolist` command:
+
+```sh
+brew install --formula metrolistgroup/tap/metrolist
 metrolist
 ```
 
-Homebrew only installs from trusted taps, so `brew trust` is needed once.
+These [fully qualified install commands](https://docs.brew.sh/Tap-Trust#installing-from-a-tap) trust only the chosen package.
 
 The cask installs the AppImage and its application menu entry. If `~/.local/share/applications/Metrolist.desktop` already exists, run `brew install --cask --force metrolistgroup/tap/metrolist` so Homebrew can replace it. The formula unpacks the AppImage and adds a `metrolist` command, so FUSE is not needed. `brew info metrolistgroup/tap/metrolist` shows how to add the formula's desktop entry to your application menu. Update the formula with `brew upgrade metrolist`, or the cask with `brew upgrade --cask metrolist`.
 
